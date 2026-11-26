@@ -256,6 +256,12 @@ def load_bio(raw_dir: str = RAW_DIR) -> pd.DataFrame:
         "#2 Contour Fingerstick GLU": "ponta_dedo_2",
         "#3 Contour Fingerstick GLU": "ponta_dedo_3",
     })
+    # O dicionário de dados marca LDL = 800 e VLDL = 400 como erro de cálculo
+    # (Friedewald inválido com triglicerídeos > 400); a razão col/HDL = 400 é
+    # o mesmo código, no mesmo participante.
+    b.loc[b["ldl"] >= 800, "ldl"] = np.nan
+    b.loc[b["vldl"] >= 400, "vldl"] = np.nan
+    b.loc[b["col_hdl"] >= 400, "col_hdl"] = np.nan
     b["peso_kg"] = b["peso_lb"] * 0.453592
     b["altura_cm"] = b["altura_pol"] * 2.54
     # Grupo clínico pelos cortes da ADA para HbA1c (o bio.csv não traz o grupo)
